@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#111827">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="RC Crawler POS">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>RC Crawler POS</title>
+<style>
+:root{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#e8edf0;background:#171c1b;font-synthesis:none}
+*{box-sizing:border-box}body{margin:0;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+header{background:#202725;color:#f5f7f4;padding:22px 18px 18px;position:sticky;top:0;z-index:5;border-bottom:3px solid #d97706}
+header .sub{font-size:12px;color:#b8c2ba;margin-top:4px}
+main{max-width:760px;margin:auto;padding:14px 14px 90px}
+nav{display:flex;gap:7px;overflow:auto;padding:10px 0 14px;position:sticky;top:76px;background:#171c1b;z-index:4}
+nav button{white-space:nowrap;border:1px solid #3c4842;background:#252d29;color:#e8edf0;padding:10px 13px;border-radius:12px;font-weight:650}
+nav button.active{background:#d97706;color:#171c1b;border-color:#d97706}
+.panel{display:none}.panel.active{display:block}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.card,.box{background:#222a26;border:1px solid #3a4640;border-radius:14px;padding:14px;margin-bottom:12px}
+.kicker{font-size:12px;color:#aebbb2}.value{font-size:22px;font-weight:800;margin-top:5px;letter-spacing:-.5px}
+h2{font-size:18px;margin:10px 0 12px}h3{font-size:15px;margin:0 0 10px}
+label{display:block;font-size:12px;color:#c1cbc4;font-weight:650;margin:10px 0 5px}
+input,select,textarea{width:100%;padding:12px;border:1px solid #4a574f;border-radius:11px;background:#151b18;font:inherit;font-size:16px;color:#f3f6f3}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+button.primary{width:100%;border:0;background:#d97706;color:#171c1b;font-weight:750;padding:13px;border-radius:12px;margin-top:12px;font-size:15px}
+button.secondary{border:1px solid #4a574f;background:#29322d;color:#f0f3f0;padding:10px 12px;border-radius:10px;font-weight:650}
+button.danger{color:#b91c1c;border-color:#fecaca}
+.item{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid #3a4640}
+.item:last-child{border-bottom:0}.item strong{display:block;font-size:14px}.muted{font-size:12px;color:#aebbb2;margin-top:3px}
+.pill{display:inline-block;border-radius:99px;padding:4px 8px;font-size:11px;font-weight:700;background:#e8f7ee;color:#147a3d}
+.pill.warn{background:#fff2d8;color:#965b00}.pill.bad{background:#feecec;color:#b42318}
+.actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.actions button{font-size:12px;padding:7px 9px}
+.empty{color:#aebbb2;text-align:center;padding:22px 8px;font-size:13px}
+.notice{font-size:12px;color:#526174;line-height:1.45;background:#303a33;color:#e5ece6;padding:11px;border-radius:12px;border-left:3px solid #d97706;margin:10px 0}
+.small{font-size:11px;color:#64748b}
+hr{border:0;border-top:1px solid #3a4640;margin:13px 0}
+@media(min-width:600px){main{padding-top:20px}.cards{grid-template-columns:repeat(4,1fr)}}
+</style>
+</head>
+<body>
+<header><div style="font-weight:850;font-size:20px;letter-spacing:.2px">RC CRAWLER POS</div><div class="sub">Inventory · Sales · Capital · Profit</div></header>
+<main>
+<nav id="tabs">
+<button class="active" data-tab="dashboard">Overview</button><button data-tab="inventory">Inventory</button><button data-tab="sale">New sale</button><button data-tab="history">History</button><button data-tab="expenses">Expenses</button><button data-tab="backup">Backup</button>
+</nav>
+
+<section id="dashboard" class="panel active">
+<div class="cards">
+<div class="card"><div class="kicker">Total sales</div><div class="value" id="dSales">₱0.00</div></div>
+<div class="card"><div class="kicker">Gross profit</div><div class="value" id="dGross">₱0.00</div></div>
+<div class="card"><div class="kicker">Net profit</div><div class="value" id="dNet">₱0.00</div></div>
+<div class="card"><div class="kicker">Units in stock</div><div class="value" id="dUnits">0</div></div>
+</div>
+<div class="box"><h3>Business snapshot</h3><div class="item"><span class="muted">Inventory capital value</span><strong id="dCapital">₱0.00</strong></div><div class="item"><span class="muted">Inventory item types</span><strong id="dTypes">0</strong></div><div class="item"><span class="muted">Transactions</span><strong id="dTransactions">0</strong></div><div class="item"><span class="muted">Recorded expenses</span><strong id="dExpenses">₱0.00</strong></div></div>
+<div class="box"><h3>Suggested action plan</h3><div id="connection" class="muted">Checking connection…</div><div id="advice" style="font-size:13px;line-height:1.55;margin-top:10px"></div></div>
+<div class="notice">Your records are stored in this browser on this iPhone. There is no account or cloud sync. Use Backup regularly—clearing Safari website data may erase records.</div>
+</section>
+
+<section id="inventory" class="panel">
+<h2>Add / update item</h2>
+<div class="box">
+<input type="hidden" id="editId">
+<label>Item name</label><input id="itemName" placeholder="e.g. MN82 RC Crawler">
+<div class="row"><div><label>Category</label><select id="itemCategory"><option value="RC">RC crawler</option><option value="ACC">Accessory</option><option value="SP">Spare part</option><option value="OTH">Other</option></select></div><div><label>Quantity in stock</label><input id="itemQty" type="number" min="0" step="1" placeholder="0"></div></div><label>Auto-generated SKU</label><input id="itemSku" placeholder="Generated when saved" readonly><div class="small">SKU is assigned automatically and works offline on this iPhone.</div>
+<div class="row"><div><label>Cost / puhunan per unit (₱)</label><input id="itemCost" type="number" min="0" step=".01" placeholder="0.00"></div><div><label>Selling price per unit (₱)</label><input id="itemPrice" type="number" min="0" step=".01" placeholder="0.00"></div></div>
+<label>Low-stock alert threshold</label><input id="itemLow" type="number" min="0" step="1" value="2">
+<button class="primary" id="saveItem">Save item</button><button class="secondary" id="cancelEdit" style="display:none;width:100%;margin-top:8px">Cancel edit</button>
+</div>
+<h2>Current inventory</h2><div class="box" id="inventoryList"></div>
+</section>
+
+<section id="sale" class="panel">
+<h2>Record a sale</h2><div class="box">
+<label>Item</label><select id="saleItem"></select>
+<div class="row"><div><label>Quantity sold</label><input id="saleQty" type="number" min="1" step="1" value="1"></div><div><label>Actual selling price / unit (₱)</label><input id="salePrice" type="number" min="0" step=".01"></div></div>
+<label>Note (optional)</label><input id="saleNote" placeholder="Buyer / order reference">
+<div id="salePreview" class="notice">Select an item to see estimated profit.</div>
+<button class="primary" id="recordSale">Record sale and deduct stock</button>
+</div>
+</section>
+
+<section id="history" class="panel"><h2>Sales history</h2><div class="box" id="salesList"></div></section>
+<section id="expenses" class="panel">
+<h2>Record business expense</h2><div class="box">
+<label>Description</label><input id="expenseName" placeholder="e.g. Packaging / local delivery">
+<label>Amount (₱)</label><input id="expenseAmount" type="number" min="0" step=".01" placeholder="0.00">
+<button class="primary" id="saveExpense">Save expense</button>
+</div><h2>Expense history</h2><div class="box" id="expenseList"></div>
+</section>
+<section id="backup" class="panel">
+<h2>Local backup & data</h2><div class="box">
+<p style="font-size:13px;line-height:1.5;margin-top:0">Export a JSON backup to Files, then import it later to restore your inventory, sales and expenses on this device.</p>
+<button class="primary" id="exportBtn">Export full backup (JSON)</button>
+<label>Restore from JSON backup</label><input id="importFile" type="file" accept=".json,application/json">
+<hr><button class="secondary" id="csvBtn" style="width:100%">Export sales as CSV</button>
+<p class="small">Import replaces the current local records. Export first if you want to keep a separate copy.</p>
+</div><div class="box"><h3>Data handling</h3><div class="muted">Storage: IndexedDB on this iPhone browser</div><div class="muted">Network: not required for daily use after the app has loaded</div><div class="muted">Sync: disabled; single-user local mode</div></div>
+</section>
+</main>
+<script>
+const DB_NAME='RCCrawlerPOS', DB_VERSION=1;
+let db;
+const peso=n=>'₱'+Number(n||0).toLocaleString('en-PH',{minimumFractionDigits:2,maximumFractionDigits:2});
+const num=id=>Number(document.getElementById(id).value||0);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function openDB(){return new Promise((resolve,reject)=>{const r=indexedDB.open(DB_NAME,DB_VERSION);r.onupgradeneeded=()=>{const d=r.result;for(const n of ['items','sales','expenses'])if(!d.objectStoreNames.contains(n))d.createObjectStore(n,{keyPath:'id'});};r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);});}
+function all(store){return new Promise((res,rej)=>{const t=db.transaction(store,'readonly').objectStore(store).getAll();t.onsuccess=()=>res(t.result);t.onerror=()=>rej(t.error);});}
+function put(store,obj){return new Promise((res,rej)=>{const tx=db.transaction(store,'readwrite');tx.objectStore(store).put(obj);tx.oncomplete=()=>res();tx.onerror=()=>rej(tx.error);});}
+function del(store,id){return new Promise((res,rej)=>{const tx=db.transaction(store,'readwrite');tx.objectStore(store).delete(id);tx.oncomplete=()=>res();tx.onerror=()=>rej(tx.error);});}
+function uid(){return crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random();}
+function dateNow(){return new Date().toISOString();}
+function dateLabel(s){return new Date(s).toLocaleString('en-PH',{dateStyle:'medium',timeStyle:'short'});}
+async function refresh(){
+ const [items,sales,expenses]=await Promise.all([all('items'),all('sales'),all('expenses')]);
+ const totalSales=sales.reduce((a,s)=>a+s.total,0), gross=sales.reduce((a,s)=>a+s.profit,0), exp=expenses.reduce((a,e)=>a+e.amount,0);
+ document.getElementById('dSales').textContent=peso(totalSales);document.getElementById('dGross').textContent=peso(gross);document.getElementById('dNet').textContent=peso(gross-exp);
+ document.getElementById('dUnits').textContent=items.reduce((a,i)=>a+i.qty,0);document.getElementById('dCapital').textContent=peso(items.reduce((a,i)=>a+i.qty*i.cost,0));
+ document.getElementById('dTypes').textContent=items.length;document.getElementById('dTransactions').textContent=sales.length;document.getElementById('dExpenses').textContent=peso(exp);
+ document.getElementById('inventoryList').innerHTML=items.length?items.map(i=>`<div class="item"><div><strong>${esc(i.name)} <span class="muted">(${esc(i.sku)})</span></strong><div class="muted">Stock: ${i.qty} · Cost: ${peso(i.cost)} · Price: ${peso(i.price)}</div><span class="pill ${i.qty===0?'bad':i.qty<=i.low?'warn':''}">${i.qty===0?'Out of stock':i.qty<=i.low?'Low stock':'In stock'}</span><div class="actions"><button class="secondary" onclick="editItem('${i.id}')">Edit</button><button class="secondary danger" onclick="deleteItem('${i.id}')">Delete</button></div></div><strong>${peso(i.price)}</strong></div>`).join(''):'<div class="empty">No items yet. Add your first RC crawler or accessory above.</div>';
+ const sel=document.getElementById('saleItem');const old=sel.value;sel.innerHTML=items.filter(i=>i.qty>0).map(i=>`<option value="${i.id}">${esc(i.name)} · ${i.qty} available</option>`).join('')||'<option value="">No stock available</option>';if(items.some(i=>i.id===old&&i.qty>0))sel.value=old;
+ document.getElementById('salesList').innerHTML=sales.length?[...sales].sort((a,b)=>b.date.localeCompare(a.date)).map(s=>`<div class="item"><div><strong>${esc(s.itemName)} × ${s.qty}</strong><div class="muted">${dateLabel(s.date)} · ${esc(s.note||'No note')}</div><div class="muted">Capital: ${peso(s.costTotal)} · Profit: ${peso(s.profit)}</div></div><strong>${peso(s.total)}</strong></div>`).join(''):'<div class="empty">No sales recorded yet.</div>';
+ document.getElementById('expenseList').innerHTML=expenses.length?[...expenses].sort((a,b)=>b.date.localeCompare(a.date)).map(e=>`<div class="item"><div><strong>${esc(e.name)}</strong><div class="muted">${dateLabel(e.date)}</div></div><strong>${peso(e.amount)}</strong></div>`).join(''):'<div class="empty">No expenses recorded.</div>';
+ const low=items.filter(i=>i.qty<=i.low);let advice=[];
+ if(!items.length)advice.push('Add your first product and enter its actual purchase cost and selling price.');
+ if(low.length)advice.push('Restock review: '+low.map(i=>`${i.name} (${i.qty} left)`).join(', ')+'.');
+ if(gross>0&&exp>gross)advice.push('Expenses are higher than recorded gross profit. Review delivery, packaging and other costs.');
+ if(items.length&&!sales.length)advice.push('No sales recorded yet. Use New sale whenever an order is completed.');
+ if(!advice.length)advice.push('Inventory looks okay. Review low-stock levels and export a backup after recording transactions.');
+ document.getElementById('advice').innerHTML=advice.map(x=>'• '+esc(x)).join('<br>');
+ document.getElementById('salePrice').value=sel.value?(items.find(i=>i.id===sel.value)?.price||0):'';
+ previewSale(items);
+}
+function previewSale(items){const i=items.find(x=>x.id===document.getElementById('saleItem').value);const q=num('saleQty'),p=num('salePrice');document.getElementById('salePreview').textContent=i?`Available: ${i.qty} · Sale total: ${peso(q*p)} · Estimated gross profit: ${peso(q*(p-i.cost))}`:'Add stock before recording a sale.';}
+document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));document.querySelectorAll('.panel').forEach(x=>x.classList.remove('active'));b.classList.add('active');document.getElementById(b.dataset.tab).classList.add('active');}));
+async function nextSku(prefix){const items=await all('items');let max=0;for(const item of items){const m=String(item.sku||'').match(new RegExp('^'+prefix+'-(\\d+)$'));if(m)max=Math.max(max,Number(m[1]));}return prefix+'-'+String(max+1).padStart(3,'0');}
+document.getElementById('saveItem').onclick=async()=>{const id=document.getElementById('editId').value;const name=document.getElementById('itemName').value.trim(),category=document.getElementById('itemCategory').value,qty=num('itemQty'),cost=num('itemCost'),price=num('itemPrice'),low=num('itemLow');if(!name||qty<0||cost<0||price<0||low<0){alert('Please enter a product name and valid non-negative amounts/quantity.');return;}const existing=id?(await all('items')).find(x=>x.id===id):null;const sku=existing?.sku||await nextSku(category);await put('items',{id:id||uid(),name,sku,category,qty,cost,price,low,created:existing?.created||dateNow()});clearItemForm();await refresh();alert('Item saved with SKU '+sku+'.');};
+function clearItemForm(){['editId','itemName','itemSku','itemQty','itemCost','itemPrice'].forEach(x=>document.getElementById(x).value='');document.getElementById('itemLow').value=2;document.getElementById('saveItem').textContent='Save item';document.getElementById('cancelEdit').style.display='none';}
+window.editItem=async id=>{const i=(await all('items')).find(x=>x.id===id);if(!i)return;document.getElementById('editId').value=i.id;document.getElementById('itemName').value=i.name;document.getElementById('itemSku').value=i.sku;document.getElementById('itemCategory').value=i.category||'RC';document.getElementById('itemQty').value=i.qty;document.getElementById('itemCost').value=i.cost;document.getElementById('itemPrice').value=i.price;document.getElementById('itemLow').value=i.low;document.getElementById('saveItem').textContent='Update item';document.getElementById('cancelEdit').style.display='block';document.querySelector('[data-tab="inventory"]').click();};
+window.deleteItem=async id=>{if(!confirm('Delete this inventory item? Past sales will remain in history.'))return;await del('items',id);await refresh();};
+document.getElementById('cancelEdit').onclick=clearItemForm;
+document.getElementById('saleItem').onchange=async()=>refresh();
+document.getElementById('saleQty').oninput=document.getElementById('salePrice').oninput=async()=>{const items=await all('items');previewSale(items);};
+document.getElementById('recordSale').onclick=async()=>{const id=document.getElementById('saleItem').value,q=num('saleQty'),p=num('salePrice'),note=document.getElementById('saleNote').value.trim();const items=await all('items'),i=items.find(x=>x.id===id);if(!i||!Number.isInteger(q)||q<1||q>i.qty||p<0){alert('Check item, quantity and selling price. Quantity must be a whole number and cannot exceed available stock.');return;}const total=q*p,costTotal=q*i.cost;await put('sales',{id:uid(),itemId:i.id,itemName:i.name,sku:i.sku,qty:q,unitPrice:p,unitCost:i.cost,total,costTotal,profit:total-costTotal,note,date:dateNow()});i.qty-=q;await put('items',i);document.getElementById('saleQty').value=1;document.getElementById('saleNote').value='';await refresh();alert('Sale recorded and stock deducted.');};
+document.getElementById('saveExpense').onclick=async()=>{const name=document.getElementById('expenseName').value.trim(),amount=num('expenseAmount');if(!name||amount<=0){alert('Enter an expense description and an amount greater than zero.');return;}await put('expenses',{id:uid(),name,amount,date:dateNow()});document.getElementById('expenseName').value='';document.getElementById('expenseAmount').value='';await refresh();alert('Expense saved.');};
+document.getElementById('exportBtn').onclick=async()=>{const data={app:'RC Crawler POS',version:1,exportedAt:dateNow(),items:await all('items'),sales:await all('sales'),expenses:await all('expenses')};download('rc-crawler-pos-backup-'+new Date().toISOString().slice(0,10)+'.json',JSON.stringify(data,null,2),'application/json');};
+function download(name,content,type){const a=document.createElement('a'),url=URL.createObjectURL(new Blob([content],{type}));a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+document.getElementById('importFile').onchange=async ev=>{const f=ev.target.files[0];if(!f)return;try{const data=JSON.parse(await f.text());if(!Array.isArray(data.items)||!Array.isArray(data.sales)||!Array.isArray(data.expenses))throw Error('Invalid backup');if(!confirm('Restore this backup? This will replace all current local records.'))return;for(const s of ['items','sales','expenses']){const tx=db.transaction(s,'readwrite');tx.objectStore(s).clear();for(const x of data[s])tx.objectStore(s).put(x);await new Promise((r,j)=>{tx.oncomplete=r;tx.onerror=()=>j(tx.error);});}await refresh();alert('Backup restored.');}catch(e){alert('Could not restore: invalid backup file.');}ev.target.value='';};
+document.getElementById('csvBtn').onclick=async()=>{const sales=await all('sales');const rows=[['Date','Item','SKU','Quantity','Unit price PHP','Sales PHP','Cost PHP','Gross profit PHP','Note'],...sales.map(s=>[s.date,s.itemName,s.sku,s.qty,s.unitPrice,s.total,s.costTotal,s.profit,s.note||''])];const csv=rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');download('rc-crawler-sales.csv',csv,'text/csv');};
+function connectionStatus(){const online=navigator.onLine;document.getElementById('connection').innerHTML=online?'<span class="pill">Device reports internet connection</span>':'<span class="pill warn">Offline / no internet detected</span>';document.getElementById('connection').innerHTML+=`<div style="margin-top:7px">Local POS functions remain available. ${online?'You can export a backup now. Internet status does not trigger cloud sync.':'Continue recording sales and export a backup when convenient.'}</div>`;}
+window.addEventListener('online',connectionStatus);window.addEventListener('offline',connectionStatus);
+if('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('./sw.js').catch(()=>{});
+(async()=>{try{db=await openDB();connectionStatus();await refresh();}catch(e){alert('Local database could not start. Please open this app in Safari.');}})();
+</script>
+</body></html>
